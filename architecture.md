@@ -20,6 +20,7 @@ A responsive, client-only access interface for a fictional competitive-gaming ne
 ## Technical architecture
 - Static semantic HTML, CSS, and native JavaScript modules.
 - `validation.js` contains reusable pure validation and password-strength functions; `app.js` manages the UI state and simulated requests.
-- The built-in Python HTTP server serves the page on the managed Preview port. There is no backend, database, third-party library, or persistent account storage.
-- The root-level `manus-routes.json` declares the sole application route and is directly served by the static development server.
+- The built-in Python HTTP server serves the page on the managed Preview port. `scripts/build.mjs` creates a standalone static site in `dist/`, including the root route manifest and bundled assets.
+- There is no backend, database, third-party library, or persistent account storage.
+- The root-level `manus-routes.json` declares the sole application route and is copied into `dist/` by the build script.
 - Automated logic tests use Node's built-in test runner (`node --test`).
