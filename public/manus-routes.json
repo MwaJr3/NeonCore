@@ -1,0 +1,9 @@
+{
+  "routes": [
+    { "path": "/", "title": "NEONCORE Arcade" },
+    { "path": "/games/connect-four", "title": "Connect Four — NEONCORE" },
+    { "path": "/games/tic-tac-toe", "title": "Tic Tac Toe — NEONCORE" },
+    { "path": "/games/hangman", "title": "Hangman — NEONCORE" },
+    { "path": "/access", "title": "Operator Access — NEONCORE" }
+  ]
+}

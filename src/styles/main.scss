@@ -1,0 +1,15 @@
+@use './tokens' as *;
+@font-face { font-family:Orbitron; src:url('/assets/fonts/orbitron/orbitron-variable.ttf') format('truetype'); font-weight:400 900; font-display:swap; }
+@font-face { font-family:'JetBrains Mono'; src:url('/assets/fonts/jetbrains-mono/jetbrains-mono-variable.ttf') format('truetype'); font-weight:400 700; font-display:swap; }
+:root { color-scheme:dark; font-family:$font-mono; color:$text; background:$ink-950; font-synthesis:none; }
+* { box-sizing:border-box; }
+html { min-width:320px; min-height:100%; }
+body { min-width:320px; min-height:100vh; margin:0; background-color:$ink-950; background-image:url('/assets/images/pattern-backdrop.svg'); background-position:center top; background-repeat:no-repeat; color:$text; font-size:14px; line-height:1.6; }
+button,input,select { font:inherit; }
+button,a,input,select { -webkit-tap-highlight-color:transparent; }
+:focus-visible { outline:2px solid $lime; outline-offset:3px; }
+::selection { color:$ink-950; background:$lime; }
+.skip-link { position:fixed; z-index:10; top:1rem; left:1rem; transform:translateY(-160%); padding:.65rem 1rem; background:$lime; color:$ink-950; font-weight:700; }
+.skip-link:focus { transform:translateY(0); }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }

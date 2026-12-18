@@ -1,0 +1,32 @@
+{
+  "name": "neoncore-game-hub",
+  "private": "true",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/validation.test.js && vitest run",
+    "build": "vite build",
+    "dev": "vite",
+    "test:a11y": "vitest run --testNamePattern='axe:'",
+    "preview": "vite preview",
+    "verify:routes": "node scripts/smoke-routes.mjs"
+  },
+  "packageManager": "npm@10.9.9",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "dependencies": {
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "6.6.4",
+    "@testing-library/react": "16.3.0",
+    "@testing-library/user-event": "14.6.1",
+    "@vitejs/plugin-react": "4.4.1",
+    "axe-core": "4.10.3",
+    "jsdom": "26.1.0",
+    "sass": "1.89.2",
+    "vite": "6.4.6",
+    "vitest": "3.2.7"
+  }
+}
