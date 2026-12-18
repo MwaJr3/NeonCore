@@ -1,0 +1,9 @@
+.site-nav { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.25rem clamp(1rem,4vw,3rem); border-bottom:1px solid #26313a; background:#070c11; }
+.site-nav__brand { display:flex; min-height:44px; align-items:center; }
+.site-nav__brand img { display:block; width:min(169px,38vw); height:auto; }
+.site-nav nav { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.45rem; }
+.site-nav nav a { min-height:44px; display:inline-flex; align-items:center; padding:.5rem .7rem; color:#c6d0d8; text-decoration:none; border:1px solid transparent; font-size:.78rem; }
+.site-nav nav a:hover,.site-nav nav a[aria-current=page] { color:#bff538; border-color:#526525; }
+.site-nav a:focus-visible { outline:2px solid #bff538; outline-offset:3px; }
+@media(max-width:700px) { .site-nav { align-items:flex-start; flex-direction:column; } .site-nav nav { justify-content:flex-start; } .site-nav nav a { padding:.4rem .5rem; } }
+@media(max-width:380px) { .site-nav nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; } .site-nav nav a { justify-content:center; padding:.35rem .2rem; font-size:.7rem; } }
