@@ -6,6 +6,7 @@
 - The target was inspected before delivery and had no refs or existing commits. The account had permission to push; `main` was not protected.
 - The verified project was pushed with a normal, non-forced push to initialize `main`. Since the target was empty, there was no pre-existing branch or work to merge and no pull request was applicable.
 - GitHub advertises SHA-256 Git object format, while the source worktree uses SHA-1. An isolated transfer repository was used for the format-compatible push. The converted four-commit history was checked against the source tree: all 102 tracked files matched by content and mode. No global Git configuration was changed.
+- A follow-up documentation push briefly produced an incomplete tree because the temporary transfer checkout was missing the project files. This was detected immediately and corrected with a normal fast-forward restoration commit; no force push was used. The final 103-blob GitHub tree was compared with the transfer branch and matched exactly.
 - The source worktree's Webdev-managed `origin` remains unchanged. The Webdev site was not published.
 
 ## Integrated verification
