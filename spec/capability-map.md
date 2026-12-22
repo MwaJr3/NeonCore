@@ -1,54 +1,68 @@
 # Capability Map: NEONCORE Local Game Hub
 
-**Status:** Revised proposal incorporating the approved five-module architecture, Hangman persistence, and the user's latest Hangman refinements. Final review of the complete specs and expanded plan is required before implementation.
+**Status:** Existing five-module V1 is delivered. The seven-module V2 extension is approved for implementation, including the Connect Four and Tic Tac Toe `.v2` storage-key migration.
 
-## Approved module boundaries
+## Complete architecture: seven modules
 
 | Module id | Responsibility | Depends on |
 |---|---|---|
-| `foundation` | Reproducible React + Sass + Vite multipage build, shared accessible UI, static routes, and preservation of the existing account flow at `/access`. | — |
-| `connect-four` | Rules, local two-player and computer play, documented difficulty, responsive/accessible board, validated persistent match/settings/scores, and reduced-motion-aware disc animation. | `foundation` |
-| `tic-tac-toe` | Local two-player and optimal computer play, responsive/accessible board, and versioned saved match/mode/scores. | `foundation` |
-| `hangman` | Main menu and rules, category selection, local random-word Hangman, keyboard/on-screen alphabet input, eight-error loss limit, win/loss states, pause actions, and versioned persisted match state. | `foundation` |
-| `game-lobby` | NEONCORE landing page at `/` with real links to all three games and the preserved account experience. | `foundation`, `connect-four`, `tic-tac-toe`, `hangman` |
+| `foundation` | React + Sass + Vite multipage build, shared accessible UI, static routes, and preserved account flow at `/access`. | — |
+| `connect-four` | Standard Connect Four rules, local human/computer play, bounded difficulty tiers, accessible responsive board, and validated browser-persisted match/scores. | `foundation` |
+| `tic-tac-toe` | Local two-player and optimal computer play, accessible responsive board, and validated browser-persisted match/scores. | `foundation` |
+| `hangman` | Category-based local word play, keyboard input, pause/resume/result actions, and validated browser-persisted match. | `foundation` |
+| `memory-game` | Solo or 2–4 local hot-seat Memory with number/icon themes, 4×4/6×6 boards, deterministic-testable shuffle, and session-only attempts/scores/time. | `foundation` |
+| `rock-paper-scissors` | Local RPS or RPSLS against the computer, canonical outcome matrices, injectable random selection, and validated persisted wins/losses/draws. | `foundation` |
+| `game-lobby` | NEONCORE landing page at `/` with real links to all five games and the preserved account experience. | `foundation`, `connect-four`, `tic-tac-toe`, `hangman`, `memory-game`, `rock-paper-scissors` |
 
-**Build order:** `foundation` → `connect-four`, `tic-tac-toe`, and `hangman` (independent game lanes) → `game-lobby` → verified GitHub delivery.
+**Build order:** `foundation` → five independent game modules → `game-lobby` integration → integrated verification/review → safe GitHub delivery. The existing three game lanes are complete; the two new game lanes are independent of each other and integrate into the existing lobby only after each direct route is verified.
 
-The three game modules are independently testable after the foundation. The lobby integrates them after all three playable destinations are ready.
+## Route inventory
 
-## Approved Hangman scope
+- `/` — NEONCORE game lobby
+- `/games/connect-four`
+- `/games/tic-tac-toe`
+- `/games/hangman`
+- `/games/memory`
+- `/games/rock-paper-scissors`
+- `/access` — preserved account experience
 
-1. Add direct static route `/games/hangman` and a third real game launcher at `/`.
-2. Open on a main menu with “How to Play” and “Play”; starting a game opens the category selector. The categories shown in the supplied reference are Movies, TV Shows, Countries, Capital Cities, Animals, and Sports.
-3. Ship at least 12 unique valid local words per category. Reject empty/duplicate/invalid dictionary entries and invalid injected random-source values; test uniform selection bounds deterministically.
-4. Select one random word locally from the chosen category. Correct guesses reveal matching letters; spaces and hyphens display immediately. Eight incorrect letter guesses cause a loss; revealing all letters wins.
-5. During an active match, Pause opens Continue (resume the same match), New Category (discard the match and return to category selection), and Quit Game (discard the match and return to the Hangman menu). After a win/loss, Play Again starts a new word in the same category; New Category opens the picker; Quit Game returns to the menu.
-6. Provide an on-screen A–Z button keyboard and physical-keyboard letter entry. All states and controls must work without a pointer. Keep visible focus, descriptive accessible names, text describing remaining errors, and polite guess/outcome announcements; do not rely on the gallows drawing or color alone.
-7. Persist the category, word, unique uppercase guessed letters, and pause flag at `neoncore.hangman.v1`; derive wrong guesses and outcome. Reject invalid category/word membership, invalid guesses, more than eight wrong guesses, simultaneous derived win/loss, and paused terminal state. On explicit New Category or Quit, attempt to clear storage. A failed removal never blocks the action and warns that the old match may reappear after refresh. Other storage failures never block play.
-8. No online play, multiplayer, accounts, analytics, backend, or remote word service.
+All routes must work by direct request, refresh, and ordinary link navigation from a static multipage build. The production build will also be tested with a static directory server that does not provide an SPA fallback. The Webdev-managed live site must not be published without explicit authorization; host-specific behavior remains unverified if no publish is approved.
 
-The Hangman screenshot is a game-specific visual reference for the main menu, category screen, board, and outcome overlay. Ignore its browser/challenge-page chrome. Retain the shared NEONCORE shell and do not copy capture overlays into the site.
+## Memory Game decisions
 
-## Previously approved scope, retained
+1. Setup: Solo or local hot-seat; player count 2–4 only in hot-seat mode; numbers or locally bundled/inline icons; board 4×4 (8 pairs) or 6×6 (18 pairs). Default Solo, Numbers, 4×4, and two players when hot-seat is selected. Names are Player 1 through Player 4; no name-entry UI.
+2. Successful pair: award one pair to the active player and let that player continue. Mismatch: reveal for 700 ms, reject all new picks during that interval, then conceal and pass the turn in multiplayer; Solo retains the turn.
+3. Multiplayer ends when all pairs are claimed; highest pair count wins; tied high scores are a draw. Solo records attempts (one attempt is two valid selections) and elapsed time starting on first selection and stopping on completion; no arbitrary points.
+4. Replay uses a fresh shuffle with the same configuration; Back to Setup returns to configuration. Refresh starts at default setup; Memory has no persistence contract.
+5. Shuffle is Fisher–Yates, accepts an injected random source, validates each consumed value as finite and in `[0,1)`, and does not mutate the input deck.
 
-1. The website remains static and client-only. Preserve the NEONCORE logo, fonts, and existing sign-up/login validation, simulated submission, privacy behavior, legal dialog, accessibility, and account form IDs/names at `/access`.
-2. Routes are `/`, `/games/connect-four`, `/games/tic-tac-toe`, `/games/hangman`, and `/access`; each must load directly and after refresh from the production static build.
-3. The Connect Four, Tic Tac Toe, and Hangman screenshots remain distinct game-surface references. Keep the NEONCORE shell common and confine each game palette to its own surface.
-4. Connect Four retains its 7×6 rules, Red opening, human-Yellow-vs-computer-Red mode, and Casual/Standard/Expert bounded AI contract. Tic Tac Toe retains 3×3 rules and never-losing minimax. Persist the two board games' validated boards, modes/settings, and local scores under their approved versioned keys; derive their turn and result from the board.
-5. Use React components and Sass, plain static-page links, pure game logic, mobile-first layouts down to 320 CSS pixels, visible focus/hover states, reduced-motion behavior, and no unnecessary dependencies or backend.
+## Rock, Paper, Scissors decisions
 
-## Cross-cutting implementation decisions
+1. Standard mode is Rock/Paper/Scissors. Extended mode is Rock/Paper/Scissors/Lizard/Spock. Each player choice is compared with one independently chosen computer action.
+2. Wins, losses, and draws increment only their corresponding counter; draws do not increment a win. Play Again preserves totals; Reset Scores explicitly clears totals and the last result. Switching variants preserves totals and clears the displayed last result.
+3. Persist under `neoncore.rps.v1`, schema version 1: `{ version: 1, variant, scores: { playerWins, computerWins, draws }, lastRound: null | { matchId, playerChoice, computerChoice, outcome } }`. Validate all fields and matrix-consistency on load; recover corrupt/unsupported data to standard/zero scores with a nonblocking notice.
+4. Each round gets a unique ID from an injected ID factory in tests and `crypto.randomUUID()` in production. Generate ID and random computer choice outside React render/reducer/effect replay. A pure completed-round transition is idempotent for the current `matchId`; persist last result and changed score together in one record/write.
+5. Random selection uses a stable choice order and a validated injectable RNG in `[0,1)`. RPSLS uses one canonical complete 5×5 outcome matrix and tests every pairing.
+6. Storage access failures never block play/reset. Nonblocking warnings remain until a later successful write/reset; a failed reset must explain that saved scores could return after refresh. Reset uses a single zero-score V1 snapshot and does not require removing the record; if cleanup ever uses `removeItem`, failure is caught and reported.
 
-- Run the existing Node suite explicitly as `node --test tests/validation.test.js && vitest run` to avoid Node's broad test-file discovery overlapping Vitest-owned source tests.
-- Pin `packageManager` to `npm@10.9.9`; declare Node 22 with `.nvmrc` and `engines: { "node": ">=22 <23" }`; preserve exact resolutions in `package-lock.json`.
-- Make computer opening/response and terminal scoreboard updates deterministic, transaction-safe, and exactly once across React Strict Mode/remounts; do not perform game actions or increment scores in mount effects.
-- If a later localStorage write fails after a successful load, keep gameplay available, display a persistence warning, and avoid crashing. Test this in every applicable adapter and game component.
-- Each task passes its specified tests/build gate before dependent work starts; the final integrated check remains independent and comprehensive.
+## Cross-cutting requirements
 
-## Requested repository delivery
+- Preserve the delivered logo, three existing game routes, shared header, `/access` form IDs/names, validation, privacy behavior, legal dialog, and local-only submit behavior.
+- All five games support keyboard operation, visible focus/hover states, meaningful accessible names, appropriate result announcements, reduced-motion preferences, and mobile-first layouts verified at 320px, intermediate mobile sizes, tablet, and desktop.
+- Keep rules/state transitions separate from React presentation. Use injectable randomness for shuffles and computer choices. Treat localStorage as untrusted input and validate every record.
+- Score-bearing games identify each match and update scores idempotently in pure transitions. Keep match outcome and updated scoreboard in one persisted document/write where practical. Memory is session-only and has no storage tests.
+- The user approved moving Connect Four and Tic Tac Toe records from `.v1` to `.v2` keys. Migrate only validated V1 snapshots, preserve completed scores without replaying terminal results, and retain the old record until the V2 write succeeds. See [score-integrity delta](SPEC-score-integrity.md).
+- Test game rules independently from UI and test storage failures independently from game logic. Verify the flow into, through, and out of every game without regressions to other routes.
+- No backend, online matchmaking, account-linked scores, remote assets, telemetry, or new dependency is in scope.
 
-The user requested that the completed project be committed, pushed, and merged to `https://github.com/MwaJr3/NeonCore`. Preserve the attached Webdev project's managed `origin`; its current URL is not the requested GitHub remote. Verify GitHub access, the target repository's default branch, existing content, and merge protections before delivery. Use a separate appropriate GitHub remote and short-lived feature branch, never force-push, and stop/report if access or branch protections prevent a safe merge. Build, tests, and an exact-diff/target review precede the remote merge.
+## Existing approved game scope retained
 
-## Approval gates
+Connect Four remains 7×6, Red opens, and local/human-Yellow-vs-computer-Red modes use Casual/Standard/Expert bounded AI. Tic Tac Toe remains 3×3 with never-losing minimax. Hangman retains the approved six categories, at least 12 local words each, eight-wrong limit, keyboard entry, pause persistence, strict saved-state validation, and best-effort clear behavior. The corresponding existing module specs remain authoritative.
 
-The user approved the five-module architecture, Hangman persistence, Native execution method, and four cross-cutting plan corrections. The latest Hangman review also approves the terminal actions, dictionary validation, impossible-state checks, and best-effort clear behavior. Final review of this updated map, detailed specs, plan, tracker, and verification procedure is still required before implementation. Do not change application code before approval of that package.
+## Design and visual references
+
+The uploaded Memory and RPS screenshots are game-surface references for setup, board, score, selection, rules, and results. Ignore browser/challenge-page chrome. Adapt the surfaces to NEONCORE's existing visual identity and responsive shared shell; do not replace the logo or copy capture overlays.
+
+## Delivery safeguards
+
+Preserve the Webdev-managed `origin`, do not publish the Webdev site, and use a separate GitHub target workflow. Inspect the current GitHub target/default branch before delivery, never force-push, and follow safe branch/PR merge procedures. After merge, verify the target default-branch tree and commit, working-tree/remote consistency, and final production build/tests. Webdev host-specific routing remains explicitly unverified unless the user authorizes publication.

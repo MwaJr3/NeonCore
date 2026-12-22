@@ -3,6 +3,21 @@ export const COLUMNS = 7;
 export const PLAYERS = Object.freeze(['red', 'yellow']);
 const CENTER_ORDER = [3, 2, 4, 1, 5, 0, 6];
 const DEPTH = { casual: 2, standard: 4, expert: 6 };
+const issuedMatchIds = new Set();
+let duplicateMatchIdSuffix = 0;
+
+export function createMatchId() {
+  if (typeof globalThis.crypto?.randomUUID === 'function') return globalThis.crypto.randomUUID();
+  return `match-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
+function nextMatchId(idFactory) {
+  const requestedId = idFactory();
+  if (typeof requestedId !== 'string' || !requestedId.trim()) throw new RangeError('Match ID must be a non-empty string.');
+  let id = requestedId;
+  while (issuedMatchIds.has(id)) id = `${requestedId}#${++duplicateMatchIdSuffix}`;
+  issuedMatchIds.add(id);
+  return id;
+}
 
 export function createInitialBoard() { return Array(ROWS * COLUMNS).fill(null); }
 export function getNextPlayer(board) {
@@ -96,14 +111,20 @@ function scored(scores, outcome) {
   const key = outcome === 'red' ? 'red' : outcome === 'yellow' ? 'yellow' : 'draw';
   return { ...scores, [key]: scores[key] + 1 };
 }
-function recordMove(match, board) {
-  const before = getOutcome(match.board); const after = getOutcome(board);
-  return { ...match, board, scores: before === 'playing' && after !== 'playing' ? scored(match.scores, after) : { ...match.scores } };
+export function applyCompletedResult(match, result) {
+  const outcome = match ? getOutcome(match.board) : 'playing';
+  if (!match || !result || !match.matchId || result.matchId !== match.matchId || match.lastResult || outcome === 'playing' || result.outcome !== outcome) return match;
+  return { ...match, lastResult: { matchId: match.matchId, outcome }, scores: scored(match.scores, outcome) };
 }
-export function startMatch(mode = 'local', difficulty = 'standard', scores = { red: 0, yellow: 0, draw: 0 }) {
+function recordMove(match, board) {
+  const next = { ...match, board, scores: { ...match.scores } };
+  const outcome = getOutcome(board);
+  return outcome === 'playing' ? next : applyCompletedResult(next, { matchId: match.matchId, outcome });
+}
+export function startMatch(mode = 'local', difficulty = 'standard', scores = { red: 0, yellow: 0, draw: 0 }, idFactory = createMatchId) {
   const safeMode = mode === 'computer' ? 'computer' : 'local';
   const safeDifficulty = DEPTH[difficulty] ? difficulty : 'standard';
-  const match = { board: createInitialBoard(), mode: safeMode, difficulty: safeDifficulty, scores: { red: scores.red ?? 0, yellow: scores.yellow ?? 0, draw: scores.draw ?? 0 } };
+  const match = { matchId: nextMatchId(idFactory), board: createInitialBoard(), mode: safeMode, difficulty: safeDifficulty, scores: { red: scores.red ?? 0, yellow: scores.yellow ?? 0, draw: scores.draw ?? 0 }, lastResult: null };
   if (safeMode !== 'computer') return match;
   const column = chooseComputerMove(match.board, 'red', safeDifficulty);
   return recordMove(match, applyMove(match.board, column, 'red'));

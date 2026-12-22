@@ -1,6 +1,6 @@
 # NEONCORE Game Hub — Task Tracker
 
-The five-module map and revised specifications, the expanded plan, and this tracker were approved before implementation. The Native execution method was selected. Update task checkboxes only after their specified gate passes.
+The original five-module V1 map, specifications, plan, implementation, review, and GitHub delivery are complete. The approved seven-module V2 extension, including the C4/TTT `.v2` storage-key migration, is tracked below. Update V2 checkboxes only after their specified gate passes.
 
 ## Foundation (`foundation`)
 
@@ -41,7 +41,41 @@ The five-module map and revised specifications, the expanded plan, and this trac
 
 Verification note: the fresh clean install and full suite/build/route checks passed. The follow-up independent review confirmed the missing assets are fixed; no blocker remained. Five routes were checked through Vite Preview and a generic static directory server. GitHub `MwaJr3/NeonCore` was initially empty, so the verified project was pushed to initialize its default `main` branch; there was no existing branch or work to merge. The Webdev site was not published, so its live host-specific route behavior remains untested by design. See [delivery and review notes](delivery-notes.md).
 
-## Dependency graph
+## V2 extension — Memory and Rock, Paper, Scissors
+
+Review documents: [capability map](../spec/capability-map.md), [Memory spec](../spec/SPEC-memory-game.md), [RPS spec](../spec/SPEC-rock-paper-scissors.md), [lobby contract](../spec/SPEC-game-lobby.md), [score-integrity delta](../spec/SPEC-score-integrity.md), [implementation plan](plan-memory-rps.md), and [verification procedure](verification-memory-rps.md).
+
+- [x] T23: Implement Memory deck, shuffle, and pure transitions — [plan](plan-memory-rps.md#t23--implement-memory-deck-shuffle-and-pure-transitions)
+- [x] T24: Build the accessible Memory setup, board, and results — [plan](plan-memory-rps.md#t24--build-accessible-memory-setup-play-board-and-results)
+- [x] T25: Register the Memory route entry — [plan](plan-memory-rps.md#t25--register-the-memory-entry)
+- [x] T26: Implement RPS/RPSLS matrices, RNG, IDs, and transitions — [plan](plan-memory-rps.md#t26--implement-rpsrpsls-matrices-rng-and-pure-match-transitions)
+- [x] T27: Implement RPS persistence and storage-failure handling — [plan](plan-memory-rps.md#t27--implement-and-test-rps-persisted-score-record)
+- [x] T28: Build the accessible RPS/RPSLS interface — [plan](plan-memory-rps.md#t28--build-rpsrpsls-ui)
+- [x] T29: Register the RPS route entry — [plan](plan-memory-rps.md#t29--register-the-rps-entry)
+- [x] T30: Add Connect Four match IDs and the approved `.v2` key migration — [plan](plan-memory-rps.md#t30--add-explicit-match-ids-for-connect-four-and-migrate-storage-to-v2)
+- [x] T31: Add Tic Tac Toe match IDs and the approved `.v2` key migration — [plan](plan-memory-rps.md#t31--add-explicit-match-ids-for-tic-tac-toe-and-migrate-storage-to-v2)
+- [x] T32: Clear Hangman storage warnings after successful recovery — [plan](plan-memory-rps.md#t32--clear-hangman-storage-warnings-after-successful-recovery)
+- [x] T33: Integrate both games into the lobby — [plan](plan-memory-rps.md#t33--integrate-both-games-into-the-lobby)
+- [x] T34: Register all seven routes and strict static route smoke test — [plan](plan-memory-rps.md#t34--register-all-seven-static-routes-and-strict-route-smoke-test)
+- [x] T35: Reconcile requirements, architecture and delivery documentation — [plan](plan-memory-rps.md#t35--reconcile-requirements-architecture-and-delivery-documentation)
+- [x] T36: Run integrated verification — [plan](plan-memory-rps.md#t36--run-integrated-verification)
+- [x] T37: Obtain an independent integrated review — [plan](plan-memory-rps.md#t37--obtain-an-independent-integrated-review)
+- [ ] T38: Safely deliver the extension to GitHub — [plan](plan-memory-rps.md#t38--safely-deliver-to-github)
+
+V2 verification note: `npm ci --no-audit --no-fund` completed (169 packages installed); `npm test` passed (23 files, 108 tests); dedicated `npm run test:a11y` passed (4 files, 6 axe tests; the remaining 19 files/102 tests were skipped by the axe-only name filter); `npm run build`, `npm run verify:routes` (7 routes, trailing-slash variants, 24 assets, unknown-route 404), and `git diff --check` passed. JSDOM emitted its known non-fatal canvas `getContext` warnings during axe. Independent review findings (duplicate C4/TTT IDs, RPS replay affordance, and 320px Memory tile size) were fixed with regression tests, followed by the full gates above. Webdev screenshots were inspected previously at desktop and 375px mobile. GitHub target is public `MwaJr3/NeonCore`, default branch `main`, write/admin access confirmed, branch unprotected; target delivery is still pending. Webdev `origin` remains managed and must not be changed; publishing remains disabled.
+
+V2 dependency graph:
+
+```text
+T23 → T24 → T25 ─┐
+T26 → T27 → T28 → T29 ─┤
+T30 ───────────────────┤
+T31 ───────────────────┤
+T32 ───────────────────┤
+                        └─ T33 → T34 → T35 → T36 → T37 → T38
+```
+
+## V1 dependency graph (completed)
 
 ```text
 T1 → T2 → T3 → (T4, T5)

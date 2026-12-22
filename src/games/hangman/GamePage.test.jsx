@@ -137,6 +137,22 @@ describe('Hangman page', () => {
     spy.mockRestore();
   });
 
+  it('clears a stale load warning after a later successful clear', async () => {
+    const user = userEvent.setup();
+    const load = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('denied'); });
+    render(<GamePage />);
+    expect(screen.getByText(/browser storage is unavailable/i)).toBeInTheDocument();
+    load.mockRestore();
+    const writes = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota'); });
+    await startAnimals(user);
+    expect(screen.getByText(/browser storage is unavailable/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Pause game' }));
+    writes.mockRestore();
+    await user.click(screen.getByRole('button', { name: 'New Category' }));
+    expect(screen.queryByText(/browser storage is unavailable/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/could not be cleared.*may reappear after refresh/i)).not.toBeInTheDocument();
+  });
+
   it('keeps New Category and Quit Game usable when clearing fails without re-saving on transition', async () => {
     const user = userEvent.setup();
     render(<GamePage />);

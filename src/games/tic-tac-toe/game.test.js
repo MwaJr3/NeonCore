@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createInitialBoard, createMatch, getOutcome, getWinner, playMove, chooseComputerMove } from './game.js';
+import { applyCompletedResult, createInitialBoard, createMatch, getOutcome, getWinner, playMove, chooseComputerMove } from './game.js';
 
 const zeroScores = { X: 0, O: 0, draw: 0 };
 const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -97,5 +97,26 @@ describe('Tic Tac Toe rules and match transitions', () => {
 
   it('never loses when every legal human continuation is explored', () => {
     expect(humanCanForceWin(createInitialBoard())).toBe(false);
+  });
+
+  it('uses injected unique match IDs and accepts a terminal score only once', () => {
+    const ids = ['ttt-one', 'ttt-two'];
+    let match = createMatch('local', zeroScores, () => ids.shift());
+    expect(match.matchId).toBe('ttt-one');
+    expect(match.lastResult).toBeNull();
+    for (const index of [0, 3, 1, 4, 2]) match = playMove(match, index);
+    expect(match.lastResult).toEqual({ matchId: 'ttt-one', outcome: 'X' });
+    expect(match.scores.X).toBe(1);
+    expect(applyCompletedResult(match, match.lastResult)).toBe(match);
+
+    const next = createMatch('local', match.scores, () => ids.shift());
+    expect(next.matchId).toBe('ttt-two');
+    expect(applyCompletedResult(next, { matchId: 'ttt-one', outcome: 'X' })).toBe(next);
+    const repeatedId = () => 'ttt-repeat-review';
+    const repeatedFirst = createMatch('local', zeroScores, repeatedId);
+    const repeatedNext = createMatch('local', zeroScores, repeatedId);
+    expect(repeatedNext.matchId).not.toBe(repeatedFirst.matchId);
+    expect(applyCompletedResult(repeatedNext, { matchId: repeatedFirst.matchId, outcome: 'X' })).toBe(repeatedNext);
+    expect(() => createMatch('local', zeroScores, () => '')).toThrow(RangeError);
   });
 });

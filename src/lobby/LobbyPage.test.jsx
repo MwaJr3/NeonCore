@@ -13,7 +13,7 @@ describe('NEONCORE game lobby', () => {
     expect(screen.getByRole('heading', { level: 1, name: /choose your game/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'NEONCORE Arcade home' })).toHaveAttribute('href', '/');
     const destinations = [...container.querySelectorAll('.game-launcher')].map((link) => [link.textContent, link.getAttribute('href')]);
-    expect(destinations.map(([, href]) => href)).toEqual(['/games/connect-four', '/games/tic-tac-toe', '/games/hangman']);
+    expect(destinations.map(([, href]) => href)).toEqual(['/games/connect-four', '/games/tic-tac-toe', '/games/hangman', '/games/memory', '/games/rock-paper-scissors']);
     expect(screen.getByRole('link', { name: 'Sign up or log in' })).toHaveAttribute('href', '/access');
   });
 

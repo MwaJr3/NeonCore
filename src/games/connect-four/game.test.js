@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COLUMNS, ROWS, applyMove, chooseComputerMove, createInitialBoard, dropDisc, getNextPlayer, getOutcome, getWinner, isDraw, startMatch } from './game.js';
+import { COLUMNS, ROWS, applyCompletedResult, applyMove, chooseComputerMove, createInitialBoard, dropDisc, getNextPlayer, getOutcome, getWinner, isDraw, startMatch } from './game.js';
 
 function play(board, moves) { let b = board; for (const [c,p] of moves) b = applyMove(b,c,p); return b; }
 function pattern(points, player='red') { const board=createInitialBoard(); for(const [row,col] of points) board[row*COLUMNS+col]=player; return board; }
@@ -42,4 +42,25 @@ describe('Connect Four AI and match transitions', () => {
     expect(startMatch('local','standard',match.scores).scores.red).toBe(1);
   });
   it('returns only a valid column for open positions', () => { const c=chooseComputerMove(createInitialBoard(),'red','standard'); expect(c).toBeGreaterThanOrEqual(0); expect(c).toBeLessThan(7); });
+
+  it('uses injected unique match IDs and accepts a terminal score only once', () => {
+    const ids = ['c4-one', 'c4-two'];
+    let match = startMatch('local', 'standard', scores, () => ids.shift());
+    expect(match.matchId).toBe('c4-one');
+    expect(match.lastResult).toBeNull();
+    for (const column of [0, 6, 1, 6, 2, 5, 3]) match = dropDisc(match, column);
+    expect(match.lastResult).toEqual({ matchId: 'c4-one', outcome: 'red' });
+    expect(match.scores.red).toBe(1);
+    expect(applyCompletedResult(match, match.lastResult)).toBe(match);
+
+    const next = startMatch('local', 'standard', match.scores, () => ids.shift());
+    expect(next.matchId).toBe('c4-two');
+    expect(applyCompletedResult(next, { matchId: 'c4-one', outcome: 'red' })).toBe(next);
+    const repeatedId = () => 'c4-repeat-review';
+    const repeatedFirst = startMatch('local', 'standard', scores, repeatedId);
+    const repeatedNext = startMatch('local', 'standard', scores, repeatedId);
+    expect(repeatedNext.matchId).not.toBe(repeatedFirst.matchId);
+    expect(applyCompletedResult(repeatedNext, { matchId: repeatedFirst.matchId, outcome: 'red' })).toBe(repeatedNext);
+    expect(() => startMatch('local', 'standard', scores, () => '  ')).toThrow(RangeError);
+  });
 });

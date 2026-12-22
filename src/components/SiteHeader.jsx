@@ -5,6 +5,8 @@ const links = [
   { href: '/games/connect-four', label: 'Connect Four' },
   { href: '/games/tic-tac-toe', label: 'Tic Tac Toe' },
   { href: '/games/hangman', label: 'Hangman' },
+  { href: '/games/memory', label: 'Memory' },
+  { href: '/games/rock-paper-scissors', label: 'Rock, Paper, Scissors' },
   { href: '/access', label: 'Access' },
 ];
 
