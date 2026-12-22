@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import SiteHeader from '../../components/SiteHeader.jsx';
-import { dropDisc, getOutcome, getNextPlayer, startMatch } from './game.js';
+import { createMatchId, dropDisc, getOutcome, getNextPlayer, startMatch } from './game.js';
 import { loadGameState, saveGameState } from './storage.js';
 import ConnectFourBoard from './ConnectFourBoard.jsx';
 import './connect-four.scss';
 
-const fresh = () => startMatch('local', 'standard', { red: 0, yellow: 0, draw: 0 });
+const BOOT_MATCH_ID = createMatchId();
+const fresh = () => startMatch('local', 'standard', { red: 0, yellow: 0, draw: 0 }, () => BOOT_MATCH_ID);
 function announce(match) {
   const outcome = getOutcome(match.board);
   if (outcome === 'draw') return 'The game is a draw.';
@@ -14,14 +15,14 @@ function announce(match) {
 }
 
 export default function GamePage() {
-  const [initial] = useState(() => loadGameState());
-  const [match, setMatch] = useState(() => initial.state ? { board: initial.state.board, mode: initial.state.mode, difficulty: initial.state.difficulty, scores: initial.state.scores } : fresh());
-  const [storageWarning, setStorageWarning] = useState(!initial.available);
+  const [initial] = useState(() => loadGameState(undefined, () => BOOT_MATCH_ID));
+  const [match, setMatch] = useState(() => initial.state || fresh());
+  const [storageWarning, setStorageWarning] = useState(!initial.available || Boolean(initial.warning));
   const [newCells, setNewCells] = useState([]);
   const outcome = getOutcome(match.board);
 
   function persist(next) {
-    if (!saveGameState(undefined, next)) setStorageWarning(true);
+    setStorageWarning(!saveGameState(undefined, next));
   }
   function move(column) {
     const next = dropDisc(match, column);

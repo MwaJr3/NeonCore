@@ -4,6 +4,21 @@ export const SCORE_KEYS = ['X', 'O', 'draw'];
 const WIN_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const SEARCH_ORDER = [4,0,2,6,8,1,3,5,7];
 const EMPTY_SCORES = Object.freeze({ X: 0, O: 0, draw: 0 });
+const issuedMatchIds = new Set();
+let duplicateMatchIdSuffix = 0;
+
+export function createMatchId() {
+  if (typeof globalThis.crypto?.randomUUID === 'function') return globalThis.crypto.randomUUID();
+  return `match-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
+function nextMatchId(idFactory) {
+  const requestedId = idFactory();
+  if (typeof requestedId !== 'string' || !requestedId.trim()) throw new RangeError('Match ID must be a non-empty string.');
+  let id = requestedId;
+  while (issuedMatchIds.has(id)) id = `${requestedId}#${++duplicateMatchIdSuffix}`;
+  issuedMatchIds.add(id);
+  return id;
+}
 
 export function createInitialBoard() { return Array(BOARD_SIZE).fill(null); }
 
@@ -58,9 +73,9 @@ function normalizeScores(scores) {
   return { X: scores.X, O: scores.O, draw: scores.draw };
 }
 
-export function createMatch(mode = 'local', scores = EMPTY_SCORES) {
+export function createMatch(mode = 'local', scores = EMPTY_SCORES, idFactory = createMatchId) {
   if (!MODES.includes(mode)) throw new RangeError('Unknown Tic Tac Toe mode.');
-  return { board: createInitialBoard(), mode, scores: normalizeScores(scores) };
+  return { matchId: nextMatchId(idFactory), board: createInitialBoard(), mode, scores: normalizeScores(scores), lastResult: null };
 }
 
 function putMark(board, index, mark) {
@@ -111,6 +126,14 @@ function awardOutcome(scores, outcome) {
   else if (outcome === 'draw') scores.draw += 1;
 }
 
+export function applyCompletedResult(match, result) {
+  const outcome = match ? getOutcome(match.board) : 'playing';
+  if (!match || !result || !match.matchId || result.matchId !== match.matchId || match.lastResult || outcome === 'playing' || result.outcome !== outcome) return match;
+  const scores = normalizeScores(match.scores);
+  awardOutcome(scores, outcome);
+  return { ...match, scores, lastResult: { matchId: match.matchId, outcome } };
+}
+
 export function playMove(match, index) {
   if (!match || !isLegalBoard(match.board) || !MODES.includes(match.mode) || getOutcome(match.board) !== 'playing') return match;
   const expectedMark = getNextPlayer(match.board);
@@ -126,7 +149,6 @@ export function playMove(match, index) {
     board = putMark(board, computerIndex, 'O');
     outcome = getOutcome(board);
   }
-  const scores = normalizeScores(match.scores);
-  if (outcome !== 'playing') awardOutcome(scores, outcome);
-  return { ...match, board, scores };
+  const next = { ...match, board, scores: normalizeScores(match.scores), lastResult: null };
+  return outcome === 'playing' ? next : applyCompletedResult(next, { matchId: match.matchId, outcome });
 }

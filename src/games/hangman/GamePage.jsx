@@ -45,7 +45,12 @@ export default function GamePage() {
 
   function discardAndNavigate(destination) {
     const cleared = clearGameState();
-    setClearWarning(!cleared);
+    if (cleared) {
+      setStorageWarning(false);
+      setClearWarning(false);
+    } else {
+      setClearWarning(true);
+    }
     setMatch(null);
     setScreen(destination);
   }

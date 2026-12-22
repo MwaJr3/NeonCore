@@ -7,6 +7,8 @@ const routeEntries = new Map([
   ['/games/connect-four', '/games/connect-four/index.html'],
   ['/games/tic-tac-toe', '/games/tic-tac-toe/index.html'],
   ['/games/hangman', '/games/hangman/index.html'],
+  ['/games/memory', '/games/memory/index.html'],
+  ['/games/rock-paper-scissors', '/games/rock-paper-scissors/index.html'],
   ['/access', '/access/index.html'],
 ]);
 
@@ -41,6 +43,8 @@ export default defineConfig({
         connectFour: resolve(root, 'games/connect-four/index.html'),
         ticTacToe: resolve(root, 'games/tic-tac-toe/index.html'),
         hangman: resolve(root, 'games/hangman/index.html'),
+        memory: resolve(root, 'games/memory/index.html'),
+        rockPaperScissors: resolve(root, 'games/rock-paper-scissors/index.html'),
       },
     },
   },

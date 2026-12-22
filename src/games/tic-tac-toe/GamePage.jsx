@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import SiteHeader from '../../components/SiteHeader.jsx';
-import { createMatch, getNextPlayer, getOutcome, playMove } from './game.js';
+import { createMatch, createMatchId, getNextPlayer, getOutcome, playMove } from './game.js';
 import { loadGameState, saveGameState } from './storage.js';
 import TicTacToeBoard from './TicTacToeBoard.jsx';
 import './tic-tac-toe.scss';
@@ -13,18 +13,17 @@ function statusFor(match) {
   return match.mode === 'computer' ? (next === 'X' ? 'Your turn — X to move.' : 'Computer (O) to move.') : `${next} to move.`;
 }
 
-function usableMatch(state) {
-  return state ? { board: state.board, mode: state.mode, scores: state.scores } : createMatch('local');
-}
+const BOOT_MATCH_ID = createMatchId();
+function usableMatch(state) { return state || createMatch('local', undefined, () => BOOT_MATCH_ID); }
 
 export default function GamePage() {
-  const [loaded] = useState(() => loadGameState());
+  const [loaded] = useState(() => loadGameState(undefined, () => BOOT_MATCH_ID));
   const [match, setMatch] = useState(() => usableMatch(loaded.state));
-  const [storageWarning, setStorageWarning] = useState(!loaded.available);
+  const [storageWarning, setStorageWarning] = useState(!loaded.available || Boolean(loaded.warning));
   const outcome = getOutcome(match.board);
 
   function persist(next) {
-    if (!saveGameState(undefined, next)) setStorageWarning(true);
+    setStorageWarning(!saveGameState(undefined, next));
   }
 
   function move(index) {

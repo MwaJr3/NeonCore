@@ -1,6 +1,6 @@
 # NEONCORE Game Hub Implementation Plan — V1
 
-> **Execution:** Native implementation was selected earlier. Begin only after the user approves this revised plan, task tracker, capability map, and final specifications. Complete and pass each task's gate before dependent work. One fresh independent reviewer checks the full integrated result before GitHub delivery.
+> **Status:** This original five-module V1 plan is complete and delivered. The proposed Memory/RPS follow-up is documented separately in [V2 Extension Plan](plan-memory-rps.md), with its own specs, tracker, and verification procedure. Do not begin that extension until the user approves the complete V2 package.
 
 **Goal:** Build the NEONCORE lobby at `/` with local Connect Four, Tic Tac Toe, and Hangman, while preserving the existing sign-up/login experience at `/access`, then safely commit, push, and merge the complete project to `https://github.com/MwaJr3/NeonCore`.
 
